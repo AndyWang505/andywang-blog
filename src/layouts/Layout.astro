@@ -3,7 +3,7 @@
  * App layout: sticky header, flush rails separated by lines, footer.
  * Pages fill the `left`, default (center) and `right` slots.
  */
-import BaseHead from '../components/BaseHead.astro';
+import BaseHead, { type ArticleMeta } from '../components/BaseHead.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import MobileMenu from '../components/layout/MobileMenu.astro';
@@ -24,6 +24,8 @@ export interface Props {
   current?: NavKey;
   /** Image to preload (the home hero). */
   preloadImage?: string;
+  /** Post pages only: article metadata for OG tags and JSON-LD. */
+  article?: ArticleMeta;
 }
 
 const {
@@ -33,6 +35,7 @@ const {
   variant = 'list',
   current,
   preloadImage,
+  article,
 } = Astro.props;
 
 const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
@@ -57,7 +60,7 @@ const right: RailRight = !hasRight ? 'none' : variant === 'post' ? 'toc' : 'rail
         window.__theme = theme;
       })();
     </script>
-    <BaseHead title={pageTitle} description={description ?? SITE_DESCRIPTION} image={image} preloadImage={preloadImage} />
+    <BaseHead title={pageTitle} description={description ?? SITE_DESCRIPTION} image={image} preloadImage={preloadImage} article={article} />
   </head>
   <body>
     <a class="skip-link" href="#main">跳到主要內容</a>
