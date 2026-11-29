@@ -107,26 +107,28 @@
 
 /*
  * Rail enter animation: after a swup page change, a rail that just appeared
- * (or whose type changed, for the right rail) slides in from its screen edge. Only the rail content moves; the column lines stay put so they
+ * (or whose type changed, for the right rail) fades in with a short slide from its screen edge. Only the rail content moves; the column lines stay put so they
  * keep lining up with the header. Set by scripts/rail-enter.ts. Only applies where the rail is a
- * side column; reduced motion is handled globally.
+ * side column; reduced motion is handled globally. The right rail starts a little after the
+ * center so supplementary content arrives after the main content.
  */
 .shell {
   --duration-rail: 0.5s;
+  --delay-rail-right: 0.07s;
   overflow-x: clip;
 }
 @keyframes rail-in-left {
-  from { transform: translateX(-100%); }
+  from { opacity: 0; transform: translateX(-16px); }
 }
 @keyframes rail-in-right {
-  from { transform: translateX(100%); }
+  from { opacity: 0; transform: translateX(16px); }
 }
 @media (min-width: 1024px) {
   .shell[data-left='lg'][data-enter~='left'] .shell-left > * {
     animation: rail-in-left var(--duration-rail) var(--ease-standard);
   }
   .shell[data-right='toc'][data-enter~='right'] .shell-right > * {
-    animation: rail-in-right var(--duration-rail) var(--ease-standard);
+    animation: rail-in-right var(--duration-rail) var(--ease-standard) var(--delay-rail-right) backwards;
   }
 }
 @media (min-width: 1440px) {
@@ -134,6 +136,6 @@
     animation: rail-in-left var(--duration-rail) var(--ease-standard);
   }
   .shell[data-right='rail'][data-enter~='right'] .shell-right > * {
-    animation: rail-in-right var(--duration-rail) var(--ease-standard);
+    animation: rail-in-right var(--duration-rail) var(--ease-standard) var(--delay-rail-right) backwards;
   }
 }
