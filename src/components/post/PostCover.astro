@@ -13,7 +13,7 @@ const { src, alt } = Astro.props;
 {
   src && (
     <figure class="mx-auto mb-0 mt-8 max-w-wide overflow-hidden rounded-lg bg-bg-subtle">
-      <Image src={src} alt={alt} width={1920} height={1080} format="webp" quality={85} class="aspect-video w-full object-cover" />
+      <Image src={src} alt={alt} width={1920} height={1080} format="webp" quality={85} loading="eager" fetchpriority="high" class="aspect-video w-full object-cover" />
     </figure>
   )
 }
