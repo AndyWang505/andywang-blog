@@ -81,15 +81,7 @@ export default defineConfig({
   ), sitemap({
     changefreq: 'weekly',
     priority: 0.7,
-    lastmod: new Date(),
     entryLimit: 10000,
-    customPages: [
-      'https://andywangtw.dev/about',
-      'https://andywangtw.dev/archive',
-      'https://andywangtw.dev/archive/category',
-      'https://andywangtw.dev/archive/tag',
-      'https://andywangtw.dev/link',
-    ],
     i18n: {
       defaultLocale: 'zh-TW',
       locales: {
@@ -120,5 +112,6 @@ export default defineConfig({
   redirects: {
     '/post/leetcode-326-power-of-three-copy/': '/post/git-rebase-錯了怎麼辦/',
     '/archive/tag/X-Driven/': '/archive/tag/Methodology/',
+    '/1/': '/',
   },
 });

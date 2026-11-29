@@ -25,7 +25,8 @@ const chapters = buildChapters(headings);
 const [{ prev, next }, related] = await Promise.all([getPrevNext(entry.slug), getRelatedPosts(entry.slug, 3)]);
 ---
 
-<Layout variant="post" current="posts" title={post.title} description={post.description} image={post.cover}>
+<Layout variant="post" current="posts" title={post.title} description={post.description} image={post.cover}
+  article={{ headline: post.title, publishedTime: post.pubDate, modifiedTime: post.updatedDate, tags: post.tags }}>
   <NavRail slot="left" variant="compact" currentCategory={post.category} currentTags={post.tags} />
   <article class="px-4 lg:px-12">
     <PostHeader post={post} chapterCount={chapters.length} />
