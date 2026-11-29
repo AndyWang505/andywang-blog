@@ -25,6 +25,11 @@ html.is-rendering.is-animating .transition-swup-fade {
     translate: 0 12px;
 }
 
+/* Right rail enters slightly after the center (keep in sync with --delay-rail-right in shell.css). */
+html.is-rendering .shell-right > * {
+    transition-delay: 0.07s;
+}
+
 /* Mobile-only page parts above the content (author row, category bar): they fade with the
    page, opacity only, so the height they add or remove changes while everything below the
    header is invisible and the content never visibly jumps. Desktop rails stay put. */
