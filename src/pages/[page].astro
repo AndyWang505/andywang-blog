@@ -10,7 +10,8 @@ import { getSortedPosts, type Post } from '../lib/posts';
 import { PAGE_SIZE } from '../config/pagination';
 
 export const getStaticPaths = (async ({ paginate }) => {
-  return paginate(await getSortedPosts(), { pageSize: PAGE_SIZE });
+  // Page 1 is the home page; skip /1/ so it is not a duplicate of /.
+  return paginate(await getSortedPosts(), { pageSize: PAGE_SIZE }).filter(({ props }) => props.page.currentPage > 1);
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props as { page: Page<Post> };
