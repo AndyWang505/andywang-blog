@@ -2,12 +2,15 @@
 /**
  * Home banner: illustration with the site name over a bottom scrim (content layer, no glass).
  * One image per theme, drawn as a background so the theme that is hidden (display: none) is never
- * downloaded; a lazy <img> with display: none is still fetched by Chrome.
+ * downloaded; a lazy <img> with display: none is still fetched by Chrome. The image for the current
+ * theme is preloaded from the page head (see BaseHead.astro), with the same 640px breakpoint as here.
  */
 import { SITE_TITLE } from '../../config/site';
 
 interface BannerImage {
   src: string;
+  /** Smaller copy used below 640px. */
+  srcSmall?: string;
   /** CSS background-position: which part of the image survives the crop. */
   position?: string;
   credit?: { text: string; url?: string };
@@ -32,7 +35,7 @@ const variants = [
         class:list={['art', `only-${v.theme}`]}
         role="img"
         aria-label="部落格主視覺插畫"
-        style={`background-image: url(${v.src}); background-position: ${v.position ?? 'center'}`}
+        style={`--art: url(${v.src}); --art-small: url(${v.srcSmall ?? v.src}); background-position: ${v.position ?? 'center'}`}
       />
     ))
   }
@@ -62,7 +65,13 @@ const variants = [
   .art {
     width: 100%;
     height: 100%;
+    background-image: var(--art-small);
     background-size: cover;
+  }
+  @media (min-width: 640px) {
+    .art {
+      background-image: var(--art);
+    }
   }
   .only-light {
     display: var(--display-light-only);
