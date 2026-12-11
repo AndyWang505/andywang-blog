@@ -3,7 +3,7 @@
  * App layout: sticky header, flush rails separated by lines, footer.
  * Pages fill the `left`, default (center) and `right` slots.
  */
-import BaseHead, { type ArticleMeta } from '../components/BaseHead.astro';
+import BaseHead, { type ArticleMeta, type HeroPreload } from '../components/BaseHead.astro';
 import SiteHeader from '../components/layout/SiteHeader.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import MobileMenu from '../components/layout/MobileMenu.astro';
@@ -23,7 +23,7 @@ export interface Props {
   variant?: 'home' | 'post' | 'list';
   current?: NavKey;
   /** Image to preload (the home hero). */
-  preloadImage?: string;
+  preloadImage?: { light: HeroPreload; dark: HeroPreload };
   /** Post pages only: article metadata for OG tags and JSON-LD. */
   article?: ArticleMeta;
 }

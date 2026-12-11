@@ -17,7 +17,7 @@ const [lead, ...rest] = posts;
 const series = lead ? await getSeriesOf(lead) : undefined;
 ---
 
-<Layout variant="home" current="home">
+<Layout variant="home" current="home" preloadImage={BANNER_CONFIG}>
   <NavRail slot="left" mobileAuthor mobileCategories />
   <h1 class="sr-only">{SITE_TITLE}</h1>
   <HomeHero light={BANNER_CONFIG.light} dark={BANNER_CONFIG.dark} />

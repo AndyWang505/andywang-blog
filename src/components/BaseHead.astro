@@ -12,11 +12,17 @@ export interface ArticleMeta {
   tags: string[];
 }
 
+/** Home hero image of one theme; srcSmall is used below 640px (same breakpoint as HomeHero). */
+export interface HeroPreload {
+  src: string;
+  srcSmall?: string;
+}
+
 interface Props {
   title: string;
   description: string;
   image?: string;
-  preloadImage?: string;
+  preloadImage?: { light: HeroPreload; dark: HeroPreload };
   /** Set on post pages: switches og:type to article and adds BlogPosting JSON-LD. */
   article?: ArticleMeta;
 }
@@ -49,8 +55,27 @@ const jsonLd = article && {
 
 <!-- Theme is initialised by an inline script at the top of Layout.astro -->
 
-<!-- Hero image preload (home page) -->
-{preloadImage && <link rel="preload" href={preloadImage} as="image" />}
+<!-- Hero image preload (home page): only the current theme's image, so the other is never fetched.
+     The hero is a CSS background, which the browser would otherwise find only after layout. -->
+{
+  preloadImage && (
+    <script is:inline define:vars={{ hero: preloadImage }}>
+      var img = hero[document.documentElement.classList.contains('dark') ? 'dark' : 'light'];
+      [
+        [img.srcSmall || img.src, '(max-width: 639.98px)'],
+        [img.src, '(min-width: 640px)'],
+      ].forEach(function (p) {
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'image';
+        link.href = p[0];
+        link.media = p[1];
+        link.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(link);
+      });
+    </script>
+  )
+}
 
 <link rel="alternate" type="application/rss+xml" title="RSS Feed" href="/rss.xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
