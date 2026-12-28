@@ -23,7 +23,7 @@ function walk(dir: string): string[] {
 }
 
 const COMPONENT_DIRS = ['ui', 'layout', 'rail', 'home', 'post-list', 'post'].map((d) => join(src, 'components', d));
-/** Standalone pages with their own design; not part of the v2 system. */
+/** Standalone pages with their own design; not part of the design system. */
 const EXCLUDED = [/^pages\/link\//, /^pages\/404\.astro$/];
 
 const componentFiles = COMPONENT_DIRS.flatMap(walk).filter((p) => p.endsWith('.astro'));
@@ -31,7 +31,7 @@ const pageFiles = walk(join(src, 'pages'))
   .filter((p) => p.endsWith('.astro'))
   .filter((p) => !EXCLUDED.some((re) => re.test(rel(p))));
 const layoutFiles = ['Layout.astro', 'Post.astro'].map((f) => join(src, 'layouts', f));
-const v2Files = [...componentFiles, ...pageFiles, ...layoutFiles];
+const styledFiles = [...componentFiles, ...pageFiles, ...layoutFiles];
 
 /** Files (relative to src/) whose source matches `test`. */
 function offenders(files: string[], test: (source: string) => boolean): string[] {
@@ -72,37 +72,37 @@ describe('styling ownership rules', () => {
     expect(found).toEqual(KNOWN);
   });
 
-  it('no :global( in v2 files', () => {
+  it('no :global( in styled files', () => {
     const KNOWN: string[] = [];
-    expect(offenders(v2Files, (s) => s.includes(':global('))).toEqual(KNOWN);
+    expect(offenders(styledFiles, (s) => s.includes(':global('))).toEqual(KNOWN);
   });
 
-  it('no !important or Tailwind ! prefix in v2 files', () => {
+  it('no !important or Tailwind ! prefix in styled files', () => {
     const KNOWN: string[] = [];
-    const found = offenders(v2Files, (s) => /!important/.test(s) || classStrings(s).some((c) => /(?:^|\s)!\S/.test(c)));
+    const found = offenders(styledFiles, (s) => /!important/.test(s) || classStrings(s).some((c) => /(?:^|\s)!\S/.test(c)));
     expect(found).toEqual(KNOWN);
   });
 
-  it('no raw Tailwind palette colours or dark: variants in v2 files', () => {
+  it('no raw Tailwind palette colours or dark: variants in styled files', () => {
     const KNOWN: string[] = [];
-    const found = offenders(v2Files, (s) => classStrings(s).some((c) => RAW_COLOR.test(c) || /(?:^|\s)dark:/.test(c)));
+    const found = offenders(styledFiles, (s) => classStrings(s).some((c) => RAW_COLOR.test(c) || /(?:^|\s)dark:/.test(c)));
     expect(found).toEqual(KNOWN);
   });
 
-  it('no arbitrary text-[size] in v2 files', () => {
+  it('no arbitrary text-[size] in styled files', () => {
     const KNOWN: string[] = [];
-    expect(offenders(v2Files, (s) => /\btext-\[\d/.test(s))).toEqual(KNOWN);
+    expect(offenders(styledFiles, (s) => /\btext-\[\d/.test(s))).toEqual(KNOWN);
   });
 
-  it('no hard-coded style="..." in v2 files', () => {
+  it('no hard-coded style="..." in styled files', () => {
     const KNOWN: string[] = [];
-    expect(offenders(v2Files, (s) => /\sstyle="/.test(s))).toEqual(KNOWN);
+    expect(offenders(styledFiles, (s) => /\sstyle="/.test(s))).toEqual(KNOWN);
   });
 
-  it('the v1 base.css is not loaded', () => {
-    const KNOWN = ['components/BaseHead.astro'];
-    const all = walk(src).filter((p) => /\.(astro|ts|tsx|mjs|css)$/.test(p) && !p.includes('__tests__'));
-    expect(offenders(all, (s) => /['"][^'"]*base\.css['"]/.test(s))).toEqual(KNOWN);
+  it('no !important in stylesheets, except the reduced-motion reset', () => {
+    const KNOWN = ['styles/global.css'];
+    const sheets = walk(join(src, 'styles')).filter((p) => p.endsWith('.css'));
+    expect(offenders(sheets, (s) => s.includes('!important'))).toEqual(KNOWN);
   });
 
   it('dark theme keeps the light theme text hierarchy', () => {

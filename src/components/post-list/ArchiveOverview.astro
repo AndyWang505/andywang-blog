@@ -1,8 +1,8 @@
 ---
 /**
  * Archive overview above the timeline: a KPI row and a stacked bar per year showing which
- * themes (ARCHIVE_THEMES in config/site.ts: tags first, then category) the year's posts were about. Years run newest
- * first like the timeline; a year's row jumps to it (scripts/archive.ts handles the scroll).
+ * themes (ARCHIVE_THEMES in config/site.ts) the year's posts were about. Years run newest first
+ * like the timeline; a year's row jumps to it (scripts/archive.ts handles the scroll).
  * Series colours are the validated categorical tokens (--color-series-*); every segment is
  * labelled with its count and a table view backs the chart for screen readers.
  */
@@ -15,13 +15,7 @@ interface Props {
 
 const { posts } = Astro.props;
 const OTHER = '其他';
-const lower = (list: readonly string[] = []) => list.map((v) => v.toLowerCase());
-const themeOf = (post: Post) => {
-  const tags = lower(post.tags);
-  const byTag = ARCHIVE_THEMES.find((t) => lower(t.tags).some((tag) => tags.includes(tag)));
-  const byCategory = ARCHIVE_THEMES.find((t) => t.categories?.includes(post.category));
-  return (byTag ?? byCategory)?.name ?? OTHER;
-};
+const themeOf = (post: Post) => ARCHIVE_THEMES.find((t) => t.categories.includes(post.category))?.name ?? OTHER;
 const hasOther = posts.some((p) => themeOf(p) === OTHER);
 const series = [...ARCHIVE_THEMES.map((t) => t.name), ...(hasOther ? [OTHER] : [])];
 const slotOf = (name: string) => (name === OTHER ? 'other' : String(series.indexOf(name) + 1));
@@ -165,7 +159,7 @@ const describe = (r: (typeof rows)[number]) => `${r.year} 年 ${r.total} 篇：$
   .kpi-value {
     font-size: var(--text-2xl);
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--tracking-tight);
     color: var(--color-fg-default);
   }
   .kpi-unit {

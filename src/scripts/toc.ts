@@ -4,6 +4,7 @@
  * back to top (eased, cancellable scroll).
  * Safe to call on every page view; previous listeners are removed first.
  */
+import { padChapter } from '../lib/toc';
 import { readingRatio } from './progress';
 
 /**
@@ -13,8 +14,6 @@ import { readingRatio } from './progress';
 const activeLine = () => Math.max(130, window.innerHeight * 0.3);
 
 let cleanup: (() => void) | undefined;
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 export function initToc(): void {
   cleanup?.();
@@ -60,7 +59,7 @@ export function initToc(): void {
 
     const chapterLink = chapterLinks.find((a) => Number(a.dataset.chapter) === chapterNo);
     const title = chapterLink?.querySelector('span')?.textContent ?? '';
-    if (currentLabel) currentLabel.textContent = `${pad(chapterNo)} · ${title}`;
+    if (currentLabel) currentLabel.textContent = `${padChapter(chapterNo)} · ${title}`;
     counts.forEach((c) => (c.textContent = `${chapterNo} / ${total}`));
 
     const pct = Math.round(readingRatio() * 100);

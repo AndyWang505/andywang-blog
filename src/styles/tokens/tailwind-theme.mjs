@@ -34,7 +34,7 @@ export const tokenTheme = {
     code: { bg: v('color-code-bg'), header: v('color-code-header') },
   },
   fontFamily: {
-    // Fallbacks keep pages that do not load the tokens (e.g. the current 404) on a sans-serif font.
+    // Fallbacks keep pages that do not load the tokens (e.g. the 404) on a sans-serif font.
     sans: v('font-sans', 'ui-sans-serif, system-ui, sans-serif'),
     mono: v('font-mono', 'ui-monospace, monospace'),
   },

@@ -17,7 +17,6 @@ export default {
       },
     },
 		extend: {
-      // v2 design tokens
       ...tokenTheme,
     },
 	},
