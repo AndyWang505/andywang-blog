@@ -126,7 +126,6 @@ import { Image } from 'astro:assets';
     font-size: 0.9rem;
     opacity: 0.8;
     text-align: right;
-    animation: percentage 2s infinite;
   }
 
   .qr-section {
@@ -178,24 +177,6 @@ import { Image } from 'astro:assets';
     }
   }
 
-  @keyframes percentage {
-    0% {
-      content: '0% complete';
-    }
-    25% {
-      content: '25% complete';
-    }
-    50% {
-      content: '50% complete';
-    }
-    75% {
-      content: '75% complete';
-    }
-    100% {
-      content: '100% complete';
-    }
-  }
-
   .stop-code {
     font-family: 'Consolas', monospace;
     color: #ff6b6b;
@@ -211,7 +192,6 @@ import { Image } from 'astro:assets';
 </style>
 
 <script>
-  // update progress percentage
   const percentageElement = document.querySelector('.percentage');
   if (percentageElement) {
     let progress = 0;

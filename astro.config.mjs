@@ -32,7 +32,7 @@ export default defineConfig({
     globalInstance: true,
   }), ExpressiveCode(
     {
-      // v2: light uses github-light, dark uses tokyo-night
+      // Light uses github-light, dark uses tokyo-night
       themes: ['github-light', 'tokyo-night'],
       useDarkModeMediaQuery: false,
       // EC prefixes this with :root, so use class-only selectors (.dark is set on <html>)
@@ -51,13 +51,15 @@ export default defineConfig({
         },
       },
       styleOverrides: {
-        borderRadius: '12px',
+        // Expressive Code adds its 1.5px border width to this.
+        borderRadius: 'calc(var(--radius-lg) - 1.5px)',
         borderColor: 'transparent',
         codeBackground: 'var(--color-code-bg)',
         codeFontFamily: 'var(--font-mono)',
         codeFontSize: '0.84em',
         codeLineHeight: '1.75',
         frames: {
+          frameBoxShadowCssValue: 'none',
           editorBackground: 'var(--color-code-bg)',
           terminalBackground: 'var(--color-code-bg)',
           editorTabBarBackground: 'var(--color-code-header)',

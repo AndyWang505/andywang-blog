@@ -28,7 +28,7 @@ function readPosts(): PostMeta[] {
 }
 
 const allowed: readonly string[] = [...ALLOWED_TAGS.tech, ...ALLOWED_TAGS.topic];
-const categories = ARCHIVE_THEMES.flatMap((t) => t.categories ?? []);
+const categories = ARCHIVE_THEMES.flatMap((t) => t.categories);
 
 describe('post taxonomy', () => {
   const posts = readPosts();

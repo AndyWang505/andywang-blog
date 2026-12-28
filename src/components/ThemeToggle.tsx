@@ -1,7 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IoSunny, IoMoon } from 'react-icons/io5';
-
-const themes = ['light', 'dark'];
 
 export default function ThemeToggle() {
   const [isMounted, setIsMounted] = useState(false);
@@ -9,7 +7,7 @@ export default function ThemeToggle() {
     if (import.meta.env.SSR) {
       return undefined;
     }
-    // 使用 inline script 設置的全域變數
+    // Set by the inline script in Layout.astro.
     return (window as any).__theme || 'light';
   });
 

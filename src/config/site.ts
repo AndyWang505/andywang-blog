@@ -1,4 +1,3 @@
-// Site configuration constants
 export const SITE_CONFIG = {
   title: 'AndyWang′s Blog',
   description: '這裡是 AndyWang 的部落格，主要記錄著我的開發經驗以及技術筆記相關文章，偶爾也會分享或討論一些技術議題。',
@@ -6,28 +5,17 @@ export const SITE_CONFIG = {
   url: 'https://andywangtw.dev',
 } as const;
 
-// Default images
-export const IMAGES = {
-  defaultBlog: 'https://avatars.githubusercontent.com/u/71600455?v=4',
-  defaultAvatar: 'https://avatars.githubusercontent.com/u/71600455?v=4',
-  footerBgLight: '/back-footer/cave.foothold1.1.0.png',
-  footerBgDark: '/back-footer/enH1.1.png',
-} as const;
-
-// Legacy exports for backward compatibility
 export const SITE_TITLE = SITE_CONFIG.title;
 export const SITE_DESCRIPTION = SITE_CONFIG.description;
-export const DEFAULT_BLOG_IMAGE = IMAGES.defaultBlog;
-export const DEFAULT_AVATAR = IMAGES.defaultAvatar;
-export const FOOTER_BG_LIGHT = IMAGES.footerBgLight;
-export const FOOTER_BG_DARK = IMAGES.footerBgDark;
+export const DEFAULT_AVATAR = 'https://avatars.githubusercontent.com/u/71600455?v=4';
+/** Share image for pages without a cover. */
+export const DEFAULT_BLOG_IMAGE = DEFAULT_AVATAR;
 
-// v2 author block
 export const AUTHOR = {
   name: 'Andy Wang',
   role: 'Web Developer · Hsinchu',
   bio: 'INTJ 自由軟體愛好者 & 美食獵人',
-  avatar: IMAGES.defaultAvatar,
+  avatar: DEFAULT_AVATAR,
   links: {
     github: 'https://github.com/AndyWang505',
     x: 'https://x.com/andywang890505',
@@ -43,7 +31,7 @@ export const AUTHOR = {
  * (posts outside these categories would be counted under 其他; the tags test forbids them).
  * Order is also the chart's colour slot order (keep it; it is part of the colour-blind safety).
  */
-export const ARCHIVE_THEMES: readonly { name: string; tags?: readonly string[]; categories?: readonly string[] }[] = [
+export const ARCHIVE_THEMES: readonly { name: string; categories: readonly string[] }[] = [
   { name: '演算法', categories: ['演算法'] },
   { name: '程式開發', categories: ['程式開發'] },
   { name: '軟體設計', categories: ['軟體設計'] },

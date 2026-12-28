@@ -1,32 +1,21 @@
-/* PhotoSwipe custom styles */
-.pswp__button {
-    @apply transition bg-black/40 hover:bg-black/50 active:bg-black/60 flex items-center justify-center mr-0 w-12 h-12 !important;
+/* PhotoSwipe theme. `.pswp button` outranks the library's own button rules. */
+.pswp button.pswp__button {
+  @apply transition bg-black/40 hover:bg-black/50 active:bg-black/60 flex items-center justify-center mr-0 w-12 h-12;
+}
+.pswp button.pswp__button--zoom,
+.pswp button.pswp__button--close {
+  @apply mt-4 rounded-xl active:scale-90;
+}
+.pswp button.pswp__button--zoom {
+  @apply mr-2.5;
+}
+.pswp button.pswp__button--close {
+  @apply mr-4;
 }
 
-.pswp__button--zoom, .pswp__button--close {
-    @apply mt-4 rounded-xl active:scale-90 !important;
-}
-
-.pswp__button--zoom {
-    @apply mr-2.5 !important;
-}
-
-.pswp__button--close {
-    @apply mr-4 !important;
-}
-
-/* Add cursor pointer for images that can be zoomed */
-.prose img,
-.markdown-content img,
-article img {
-    @apply cursor-zoom-in;
-}
-
-/* PhotoSwipe overlay styling */
 .pswp {
-    z-index: 9999;
+  z-index: var(--z-modal);
 }
-
 .pswp__bg {
-    @apply bg-black/80 backdrop-blur-sm;
+  @apply bg-black/80 backdrop-blur-sm;
 }

@@ -51,6 +51,7 @@
   font-size: var(--text-base);
   font-weight: 700;
   color: var(--color-fg-default);
+  scroll-margin-top: var(--space-10);
 }
 .article-prose .heading-link {
   margin-left: var(--space-2);
@@ -180,6 +181,20 @@
 }
 .article-prose .expressive-code {
   margin: 0 0 1.4em;
+}
+.article-prose .expressive-code pre::-webkit-scrollbar {
+  height: 8px;
+}
+.article-prose .expressive-code pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+.article-prose .expressive-code pre::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-border-default);
+}
+.article-prose .expressive-code pre::-webkit-scrollbar-thumb:hover {
+  background: var(--color-fg-subtle);
 }
 .article-prose mjx-container {
   overflow-x: auto;

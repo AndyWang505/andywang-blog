@@ -1,8 +1,11 @@
 /*
- * Global base styles for the v2 layout. Uses semantic tokens only.
+ * Global base styles. Uses semantic tokens only.
  */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: var(--space-10);
+}
 body {
   margin: 0;
   background: var(--color-bg-default);
@@ -30,15 +33,6 @@ img { max-width: 100%; display: block; }
     backdrop-filter: var(--blur-glass);
     -webkit-backdrop-filter: var(--blur-glass);
   }
-}
-
-/* Sticky rail content that scrolls inside its column */
-.rail-scroll {
-  position: sticky;
-  top: var(--header-height);
-  max-height: calc(100vh - var(--header-height));
-  overflow-y: auto;
-  scrollbar-width: thin;
 }
 
 .skip-link {

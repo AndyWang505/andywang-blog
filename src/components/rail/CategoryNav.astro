@@ -27,7 +27,6 @@ const isCurrent = (name: string) => (current ? name === current : name === '全�
 let visible = items.slice(0, collapsedCount);
 const currentItem = items.find((i) => isCurrent(i.name));
 if (currentItem && !visible.includes(currentItem)) visible = [...visible.slice(0, collapsedCount - 1), currentItem];
-const hiddenCount = counts.length;
 ---
 
 {
@@ -64,7 +63,7 @@ const hiddenCount = counts.length;
   {
     items.length > visible.length && (
       <a href="/archive/category/" class="block px-2.5 py-2 text-xs text-accent hover:underline">
-        顯示全部 {hiddenCount} 個分類 ›
+        顯示全部 {counts.length} 個分類 ›
       </a>
     )
   }

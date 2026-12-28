@@ -21,7 +21,6 @@ import {
 
 export type Post = CorePost<CollectionEntry<'blog'>>;
 export type { Count, Series };
-export { categoryHref, tagHref };
 
 let cache: Promise<Post[]> | undefined;
 
@@ -55,8 +54,4 @@ export async function getRelatedPosts(slug: string, limit = 3): Promise<Post[]> 
   const all = await getSortedPosts();
   const current = all.find((p) => p.slug === slug);
   return current ? relatedPosts(current, all, limit) : [];
-}
-
-export async function getPostBySlug(slug: string): Promise<Post | undefined> {
-  return (await getSortedPosts()).find((p) => p.slug === slug);
 }

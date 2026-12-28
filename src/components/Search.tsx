@@ -15,7 +15,6 @@ interface SearchPost {
   description: string;
   category: string;
   tags: string[];
-  pubDate: string;
   /** YYYY.MM.DD in the site time zone. */
   date: string;
 }
