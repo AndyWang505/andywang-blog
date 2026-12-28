@@ -1,12 +1,58 @@
 ---
+import { FaCode, FaEnvelope, FaGithub, FaLocationDot, FaPixiv, FaXTwitter } from 'react-icons/fa6';
+import { DEFAULT_AVATAR } from '../../config/site';
 
+const title = 'Weiwei Link';
+const description = 'hi, you can call me weiwei. I enjoy solving problems.';
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const cover = '/banner/link.webp';
+const coverPortrait = '/banner/link-portrait.webp'; // the middle of the cover, all a phone shows of it
+const shareImage = new URL('/banner/link-og.jpg', Astro.site);
+const year = new Date().getFullYear();
+
+const kana = 'ウェイウェイ';
+const hint = '選擇想去的地方';
+const links = [
+  { label: 'GitHub', kana: 'コード', about: '開源專案與程式碼', href: 'https://github.com/AndyWang505', Icon: FaGithub },
+  { label: 'Blog', kana: 'ブログ', about: '技術筆記與開發經驗', href: 'https://andywangtw.dev', Icon: FaCode, wide: true },
+  { label: 'Pixiv', kana: 'イラスト', about: 'Pixiv 個人頁面', href: 'https://www.pixiv.net/users/39278115', Icon: FaPixiv },
+  { label: 'X', kana: 'エックス', about: 'X 個人頁面', href: 'https://x.com/andywang890505', Icon: FaXTwitter },
+  { label: 'Email', kana: 'メール', about: '寫信給我', href: 'mailto:andywang890505@gmail.com', Icon: FaEnvelope },
+];
+// Ask Google Fonts for only the CJK characters this page shows.
+const cjk = [...new Set([kana, hint, '「」', ...links.flatMap((link) => [link.kana, link.about])].join(''))].join('');
+const cjkFont = `https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500&text=${encodeURIComponent(cjk)}&display=swap`;
 ---
 
+<!doctype html>
 <html lang="zh-TW">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Weiwei Link</title>
+    <!-- Intro state lives on <html>; without JS none of it is set and the page shows its final state. -->
+    <script is:inline define:vars={{ cover, coverPortrait }}>
+      document.documentElement.classList.add('is-loading', 'is-coverless', 'is-closed');
+      // A repeat visit in the same tab gets the same intro at double speed.
+      try {
+        if (sessionStorage.getItem('link-intro-seen')) document.documentElement.classList.add('is-repeat');
+        sessionStorage.setItem('link-intro-seen', '1');
+      } catch {}
+      const url = matchMedia('(max-aspect-ratio: 5/8)').matches ? coverPortrait : cover;
+      window.linkCover = { url, fullUrl: cover, request: fetch(url, { priority: 'high' }) };
+      window.linkCover.request.catch(() => {});
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AndyWang" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="shortcut icon" href="/favicon-16x16.png" type="image/png" />
 
@@ -14,35 +60,31 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,500&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Icons -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/fontawesome.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/brands.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/solid.min.css"
-    />
-
-    <!-- Preload background -->
-    <link
-      rel="preload"
-      as="image"
-      href="https://github.com/AndyWang505/link/blob/main/img/Suisei03.png?raw=true"
-    />
+    <link href={cjkFont} rel="stylesheet" />
 
     <style>
       /* ── Reset ── */
       html {
-        background: #000;
+        --night: #070a1c;
+        --gold: #ffe08a;
+        --gold-line: rgba(255, 224, 138, 0.6);
+        --pace: 1; /* multiplies every intro duration */
+        background: var(--night);
+      }
+
+      html.is-repeat {
+        --pace: 0.5;
+      }
+
+      /* Four-pointed star, like the ones in the character's eyes */
+      .star {
+        display: block;
+        background: var(--gold);
+        clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
       }
 
       html,
@@ -62,7 +104,7 @@
         margin: 0;
         padding: 0;
         font: inherit;
-        font-family: 'Playfair Display', cursive;
+        font-family: 'Playfair Display', 'Noto Serif TC', serif;
         font-weight: 500;
         vertical-align: baseline;
         text-decoration: none;
@@ -74,7 +116,9 @@
       /* ── Layout ── */
       main {
         position: relative;
-        height: 100vh;
+        box-sizing: border-box;
+        min-height: 100vh;
+        padding: 1rem 0;
         display: flex;
         overflow: hidden;
         justify-content: center;
@@ -87,39 +131,35 @@
         width: 100%;
         height: 100%;
         z-index: 1;
-        opacity: 0;
-        transition: opacity 3.5s ease-in-out;
-      }
-
-      main.loaded ~ canvas {
-        opacity: 1;
+        transition: opacity calc(1.4s * var(--pace)) ease-in-out;
       }
 
       /* ── Background image ── */
-      main::before {
-        content: '';
+      .cover {
         position: absolute;
         inset: 0;
-        background-image: url(https://github.com/AndyWang505/link/blob/main/img/Suisei03.png?raw=true);
-        background-position: center;
-        background-size: cover;
-        background-attachment: fixed;
         z-index: -1;
-        opacity: 0;
-        transition: opacity 3.5s ease-in-out;
-        animation: bg-scale 60s linear infinite;
       }
 
-      main.loaded::before {
-        opacity: 1;
+      .cover-image {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity calc(1.4s * var(--pace)) ease-in-out;
+        animation: bg-scale 36s cubic-bezier(0.35, 0.25, 0.65, 0.75) infinite alternate;
+      }
+
+      /* Not fully transparent: the browser then paints it behind the loader, and the fade starts smoothly. */
+      .is-coverless .cover-image,
+      .is-coverless canvas {
+        opacity: 0.001;
       }
 
       @keyframes bg-scale {
-        from {
-          transform: scale(1);
-        }
         to {
-          transform: scale(1.5);
+          scale: 1.25;
         }
       }
 
@@ -127,28 +167,25 @@
       #loader-screen {
         position: fixed;
         inset: 0;
-        background: transparent;
+        background: var(--night);
         display: flex;
         align-items: center;
         justify-content: center;
-        z-index: 99999;
-        transition: opacity 0.8s ease;
-      }
-
-      #loader-overlay {
-        position: absolute;
-        inset: 0;
-        background: #000;
-        z-index: 0;
-      }
-
-      #loader-screen.done {
+        z-index: 50;
         opacity: 0;
-        pointer-events: none;
+        visibility: hidden;
+        transition:
+          opacity calc(1s * var(--pace)) ease-in-out,
+          visibility 0s calc(1s * var(--pace));
+      }
+
+      .is-loading #loader-screen {
+        opacity: 1;
+        visibility: visible;
+        transition: none;
       }
 
       #loader-percent {
-        font-family: 'Playfair Display', cursive;
         font-size: 4.8rem;
         font-style: italic;
         color: rgba(255, 255, 255, 0.92);
@@ -163,27 +200,11 @@
       }
 
       #loader-suffix {
-        font-family: 'Playfair Display', cursive;
         font-size: 1.6rem;
         font-style: italic;
         color: rgba(255, 255, 255, 0.5);
         line-height: 1;
         margin-left: 3px;
-      }
-
-      @keyframes num-tick {
-        from {
-          opacity: 0.2;
-          transform: translateY(6px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      #loader-percent.ticking {
-        animation: num-tick 0.12s ease-out forwards;
       }
 
       #loader-bar {
@@ -199,110 +220,27 @@
           rgba(255, 255, 255, 0.4)
         );
         box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
-        z-index: 9999;
-        transition:
-          width 0.3s ease,
-          opacity 0.5s ease;
-      }
-
-      #loader-bar.done {
+        z-index: 51;
         opacity: 0;
+        transition: opacity 0.5s ease;
       }
 
-      /* ── Loader enhancements ── */
-      #loader-screen {
-        overflow: hidden;
+      .is-loading #loader-bar {
+        opacity: 1;
       }
 
-      /* CRT scanline texture */
-      #loader-screen::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: repeating-linear-gradient(
-          0deg,
-          transparent,
-          transparent 3px,
-          rgba(0, 0, 0, 0.07) 3px,
-          rgba(0, 0, 0, 0.07) 4px
-        );
-        pointer-events: none;
-        z-index: 0;
+      /* Star behind the number */
+      .loader-star {
+        grid-area: 1 / 1;
+        width: 170px;
+        height: 170px;
+        opacity: 0.2;
+        animation: star-turn 12s linear infinite;
       }
 
-      /* Moving scan beam */
-      #loader-scan-line {
-        position: absolute;
-        left: 0;
-        right: 0;
-        height: 110px;
-        background: linear-gradient(
-          to bottom,
-          transparent,
-          rgba(255, 255, 255, 0.045),
-          transparent
-        );
-        animation: scan-move 3.5s linear infinite;
-        pointer-events: none;
-        z-index: 1;
-      }
-
-      @keyframes scan-move {
-        from {
-          top: -110px;
-        }
+      @keyframes star-turn {
         to {
-          top: 100%;
-        }
-      }
-
-      /* HUD corner brackets */
-      .loader-corner {
-        position: absolute;
-        width: 28px;
-        height: 28px;
-        opacity: 0;
-        animation: lc-appear 0.5s ease forwards;
-        z-index: 2;
-      }
-
-      .lc-tl {
-        top: 22px;
-        left: 22px;
-        border-top: 1.5px solid rgba(255, 255, 255, 0.5);
-        border-left: 1.5px solid rgba(255, 255, 255, 0.5);
-        animation-delay: 0.05s;
-      }
-      .lc-tr {
-        top: 22px;
-        right: 22px;
-        border-top: 1.5px solid rgba(255, 255, 255, 0.5);
-        border-right: 1.5px solid rgba(255, 255, 255, 0.5);
-        animation-delay: 0.15s;
-      }
-      .lc-bl {
-        bottom: 22px;
-        left: 22px;
-        border-bottom: 1.5px solid rgba(255, 255, 255, 0.5);
-        border-left: 1.5px solid rgba(255, 255, 255, 0.5);
-        animation-delay: 0.25s;
-      }
-      .lc-br {
-        bottom: 22px;
-        right: 22px;
-        border-bottom: 1.5px solid rgba(255, 255, 255, 0.5);
-        border-right: 1.5px solid rgba(255, 255, 255, 0.5);
-        animation-delay: 0.35s;
-      }
-
-      @keyframes lc-appear {
-        from {
-          opacity: 0;
-          transform: scale(0.3);
-        }
-        to {
-          opacity: 0.65;
-          transform: scale(1);
+          transform: rotate(360deg);
         }
       }
 
@@ -322,7 +260,6 @@
         opacity: 0.55;
         letter-spacing: 0.2em;
         text-transform: uppercase;
-        transition: opacity 0.25s ease;
       }
 
       /* Bouncing dots */
@@ -392,7 +329,6 @@
         stroke-dasharray: 596.9;
         stroke-dashoffset: 596.9;
         transition:
-          stroke-dashoffset 0.15s ease,
           filter 0.5s ease,
           stroke 0.3s ease;
       }
@@ -407,11 +343,6 @@
         transform: translateY(-10px);
       }
 
-      /* Glow transition on the number */
-      #loader-percent {
-        transition: text-shadow 0.5s ease;
-      }
-
       #loader-percent,
       #loader-suffix {
         font-variant-numeric: tabular-nums;
@@ -419,34 +350,96 @@
 
       /* ── Card ── */
       section {
-        position: absolute;
+        position: relative;
         padding: 2.8rem 3rem;
         margin: 0 0.3rem;
         min-width: 340px;
         max-width: 420px;
         width: 100%;
-        backdrop-filter: blur(10px);
-        border: 1.5px solid rgb(230, 230, 230);
-        border-radius: 10px;
         z-index: 100;
-        opacity: 0;
-        transition: opacity 1.5s ease-in-out;
+        animation: float 6s ease-in-out 2.5s infinite;
       }
 
-      main.loaded section {
-        opacity: 1;
-        transition-delay: 1.2s;
-        animation: float 6s ease-in-out infinite;
-        animation-delay: 3s;
+      /* The hidden card must not take the click that skips the intro. */
+      .is-closed section {
+        animation: none;
+        pointer-events: none;
+      }
+
+      .card-frame {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--gold-line);
+        border-radius: 10px;
+        background: rgba(11, 16, 48, 0.65);
+        backdrop-filter: blur(3px);
+      }
+
+      .card-frame::after {
+        content: '';
+        position: absolute;
+        inset: 6px;
+        border: 1px solid rgba(255, 224, 138, 0.22);
+        border-radius: 6px;
+      }
+
+      /* Star, diamond, star, centred on the card's top and bottom edges */
+      .ornament {
+        position: absolute;
+        right: 0;
+        left: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 44px;
+        height: 16px;
+      }
+
+      .ornament-top {
+        top: -8px;
+      }
+      .ornament-bottom {
+        bottom: -8px;
+      }
+
+      .ornament .star {
+        width: 18px;
+        height: 18px;
+      }
+
+      .diamond {
+        width: 9px;
+        height: 9px;
+        background: var(--gold);
+        rotate: 45deg;
+      }
+
+      .card-body {
+        position: relative;
+      }
+
+      .card-frame,
+      .ornament,
+      .card-body {
+        transition:
+          opacity calc(1s * var(--pace)) ease-in-out calc(0.4s * var(--pace)),
+          transform calc(1.2s * var(--pace)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.4s * var(--pace));
+      }
+
+      .is-closed .card-frame,
+      .is-closed .ornament,
+      .is-closed .card-body {
+        opacity: 0.001;
+        transform: translateY(20px);
       }
 
       @keyframes float {
         0%,
         100% {
-          transform: translateY(0);
+          translate: 0 0;
         }
         50% {
-          transform: translateY(-7px);
+          translate: 0 -7px;
         }
       }
 
@@ -547,12 +540,35 @@
         margin: 4px auto;
       }
 
+      header .kana {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        margin-bottom: 0.4rem;
+        color: var(--gold);
+        font-size: 0.75rem;
+        font-style: normal;
+        letter-spacing: 0.2em;
+      }
+
+      .kana::before,
+      .kana::after {
+        content: '';
+        width: 28px;
+        height: 1px;
+        background: var(--gold-line);
+      }
+
       .address {
         margin-bottom: 6px;
       }
 
-      .address i {
+      .address :global(svg) {
+        display: inline-block;
+        width: 0.75em;
         margin-right: 0.6rem;
+        vertical-align: -0.125em;
       }
 
       /* ── Divider ── */
@@ -564,71 +580,34 @@
 
       /* ── Links ── */
       li {
-        margin: 0.6rem auto;
-        opacity: 0;
-        transform: translateY(16px);
+        margin: 0.15rem auto;
+        animation: slideInUp calc(0.8s * var(--pace)) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        animation-delay: calc((0.9s + var(--i) * 0.1s) * var(--pace));
       }
 
-      main.loaded li {
-        animation: slideInUp 0.5s ease forwards;
-      }
-      main.loaded li:nth-child(1) {
-        animation-delay: 1.5s;
-      }
-      main.loaded li:nth-child(2) {
-        animation-delay: 1.62s;
-      }
-      main.loaded li:nth-child(3) {
-        animation-delay: 1.74s;
-      }
-      main.loaded li:nth-child(4) {
-        animation-delay: 1.86s;
-      }
-      main.loaded li:nth-child(5) {
-        animation-delay: 1.98s;
+      .is-closed li {
+        animation: none;
       }
 
       @keyframes slideInUp {
-        to {
-          opacity: 1;
-          transform: none;
+        from {
+          opacity: 0;
+          transform: translateY(16px);
         }
       }
 
       li a {
         position: relative;
-        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
+        box-sizing: border-box;
+        min-height: 48px;
         padding: 0.3rem 1.2rem;
         border-radius: 8px;
         transition:
           background 0.3s ease,
           box-shadow 0.3s ease;
-      }
-
-      /* Shimmer sweep */
-      li a::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -80%;
-        width: 60%;
-        height: 100%;
-        background: linear-gradient(
-          120deg,
-          transparent 0%,
-          rgba(255, 255, 255, 0.13) 50%,
-          transparent 100%
-        );
-        transition: left 0s;
-        pointer-events: none;
-      }
-
-      li a:hover::before {
-        left: 150%;
-        transition: left 0.5s ease;
       }
 
       li a:hover {
@@ -641,25 +620,113 @@
         transition: text-shadow 0.3s ease;
       }
 
-      li i {
+      li :global(svg) {
         font-size: 26px;
-        transition: text-shadow 0.3s ease;
+        transition: filter 0.3s ease;
+      }
+
+      li :global(.icon-wide) {
+        width: 1.25em;
       }
 
       a:hover h2 {
         text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
       }
 
-      a:hover i {
-        text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      a:hover :global(svg) {
+        filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
       }
 
       /* ── Footer ── */
       footer {
         text-align: center;
         font-size: 0.75em;
-        opacity: 0.45;
         margin-top: 0.6rem;
+      }
+
+      /* ── Light that sweeps across as the card opens ── */
+      .sweep {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      .sweep span {
+        position: absolute;
+        /* Painted small and scaled up: painting it at full size drops frames as the card opens. */
+        top: calc(50% - 10vmax);
+        left: 0;
+        width: 4.5vmax;
+        height: 20vmax;
+        will-change: transform;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 224, 138, 0.16) 45%,
+          rgba(255, 255, 255, 0.5) 60%,
+          transparent 62%
+        );
+        transform: translateX(-50vmax) rotate(18deg) scale(10);
+        animation: sweep calc(2s * var(--pace)) cubic-bezier(0.35, 0.1, 0.65, 0.9);
+      }
+
+      .is-closed .sweep span {
+        animation: none;
+      }
+
+      @keyframes sweep {
+        to {
+          transform: translateX(125vmax) rotate(18deg) scale(10);
+        }
+      }
+
+      /* ── Shown while the cover is alone ── */
+      .skip {
+        position: fixed;
+        bottom: 32px;
+        left: 50%;
+        z-index: 3;
+        padding: 0.35rem 1.1rem;
+        border: 1px solid var(--gold-line);
+        border-radius: 9999px;
+        background: rgba(7, 10, 28, 0.6);
+        font-size: 0.7rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateX(-50%);
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+      }
+
+      .is-closed:not(.is-loading) .skip {
+        opacity: 0.85;
+        transition: opacity 0.8s ease 0.5s;
+      }
+
+      /* ── Sparks when a link is opened ── */
+      .sparks {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 110;
+        pointer-events: none;
+      }
+
+      .sparks .star {
+        position: absolute;
+        opacity: 0;
+      }
+
+      /* ── Desktop extras, off by default ── */
+      .hud,
+      .ray,
+      .link-kana,
+      .about {
+        display: none;
       }
 
       /* ── Responsive ── */
@@ -669,8 +736,11 @@
           min-width: unset;
           max-width: unset;
           width: calc(100vw - 3.6rem);
+          animation: none;
+        }
+
+        .card-frame {
           border-radius: 14px;
-          animation: none !important;
         }
 
         header img {
@@ -684,9 +754,9 @@
           font-size: 13px;
         }
         li {
-          margin: 0.45rem auto;
+          margin: 0 auto;
         }
-        li i {
+        li :global(svg) {
           font-size: 22px;
         }
       }
@@ -701,7 +771,7 @@
       @media (min-width: 769px) {
         section {
           max-width: 520px;
-          padding: 3.2rem 3.8rem;
+          padding: 2.8rem 3.8rem;
         }
         header img {
           width: 8rem;
@@ -718,31 +788,242 @@
           margin-bottom: 10px;
         }
         li {
-          margin: 0.85rem auto;
+          margin: 0.2rem auto;
         }
-        li i {
+        li :global(svg) {
           font-size: 30px;
         }
         li h2 {
           font-size: 1.1em;
         }
       }
+
+      /* ── Desktop: depth, HUD frame and lock-on ── */
+      @media (min-width: 1024px) and (min-height: 700px) and (hover: hover) and (pointer: fine) {
+        /* Larger than the screen, so its edges stay hidden while it follows the pointer. */
+        .cover {
+          inset: -20px;
+          will-change: transform;
+        }
+
+        .cover::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(ellipse at center, transparent 45%, rgba(5, 8, 28, 0.8) 95%);
+          transition: opacity 1.6s ease-in-out;
+        }
+
+        .is-closed .cover::after,
+        .is-closed .hud {
+          opacity: 0.001;
+        }
+
+        .hud {
+          display: block;
+          position: fixed;
+          inset: 0;
+          z-index: 2;
+          pointer-events: none;
+          transition: opacity 1.2s ease-in-out 0.8s;
+        }
+
+        .hud > * {
+          position: absolute;
+          display: flex;
+          align-items: center;
+          gap: 0.6rem;
+          font-size: 0.8rem;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+        }
+
+        .hud-tl {
+          top: 28px;
+          left: 32px;
+        }
+        .hud-tr {
+          top: 28px;
+          right: 32px;
+          font-variant-numeric: tabular-nums;
+        }
+        .hud-bl {
+          bottom: 28px;
+          left: 32px;
+        }
+        .hud-br {
+          right: 32px;
+          bottom: 28px;
+        }
+
+        /* Playfair Display draws arrows too small to read. */
+        .hud kbd {
+          font-family: system-ui, sans-serif;
+          font-size: 1rem;
+          letter-spacing: 0;
+        }
+
+        /* Shown in the HUD instead. */
+        .status-badge {
+          display: none;
+        }
+
+        /* Selected link: gold rays open towards both sides, the other links step back. */
+        li a,
+        li a:hover {
+          background: none;
+          box-shadow: none;
+          transition: opacity 0.35s ease;
+        }
+
+        ul:has(.is-selected) a:not(.is-selected) {
+          opacity: 0.6;
+        }
+
+        .ray {
+          position: absolute;
+          top: 50%;
+          display: block;
+          width: 110px;
+          height: 1px;
+          opacity: 0;
+          transform: scaleX(0);
+          transition:
+            transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 0.3s ease;
+        }
+
+        .ray-left {
+          left: 0;
+          background: linear-gradient(90deg, var(--gold), transparent);
+          transform-origin: right;
+        }
+        .ray-right {
+          right: 0;
+          background: linear-gradient(270deg, var(--gold), transparent);
+          transform-origin: left;
+        }
+
+        .ray .star {
+          position: absolute;
+          top: -9px;
+          width: 19px;
+          height: 19px;
+        }
+
+        .ray-left .star {
+          left: -9px;
+        }
+        .ray-right .star {
+          right: -9px;
+        }
+
+        .link-kana {
+          position: absolute;
+          top: calc(50% + 13px);
+          right: 0;
+          left: 0;
+          display: block;
+          color: var(--gold);
+          font-size: 0.65rem;
+          letter-spacing: 0.25em;
+          text-align: center;
+          opacity: 0;
+          transform: translateY(-4px);
+          transition:
+            transform 0.35s ease,
+            opacity 0.35s ease;
+        }
+
+        .is-selected .ray,
+        .is-selected .link-kana {
+          opacity: 1;
+          transform: none;
+        }
+
+        .about {
+          display: block;
+          margin-top: 1.4rem;
+          color: var(--gold);
+          font-size: 0.9rem;
+          text-align: center;
+        }
+
+        .about span {
+          display: inline-block;
+          color: inherit;
+        }
+
+        /* Takes the footer's place in the card; the copyright moves to the HUD. */
+        footer {
+          display: none;
+        }
+
+        .hud-bottom {
+          right: 0;
+          bottom: 28px;
+          left: 0;
+          justify-content: center;
+        }
+
+        /* The brackets mark the focused link. */
+        li a:focus-visible {
+          outline: none;
+        }
+      }
+
+      /* Laptop screens: the whole card fits without scrolling. */
+      @media (min-width: 1024px) and (min-height: 700px) and (max-height: 799px) and (hover: hover) and (pointer: fine) {
+        section {
+          padding-top: 2.2rem;
+          padding-bottom: 2.2rem;
+        }
+
+        header img {
+          width: 6.5rem;
+          height: 6.5rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        canvas {
+          display: none;
+        }
+
+        .cover-image,
+        section,
+        li,
+        .loader-star,
+        .sweep span,
+        .status-dot,
+        .avatar-wrap::after,
+        .ld {
+          animation: none;
+        }
+
+        .cover-image,
+        .ray,
+        .link-kana {
+          transition: none;
+        }
+
+        .is-closed .card-frame,
+        .is-closed .ornament,
+        .is-closed .card-body {
+          transform: none;
+        }
+      }
     </style>
   </head>
   <body>
-    <div id="loader-screen">
-      <div id="loader-overlay"></div>
-      <div class="loader-corner lc-tl"></div>
-      <div class="loader-corner lc-tr"></div>
-      <div class="loader-corner lc-bl"></div>
-      <div class="loader-corner lc-br"></div>
-      <div id="loader-scan-line"></div>
+    <div id="loader-screen" aria-hidden="true">
       <div id="loader-content">
         <div id="loader-ring-wrap">
           <svg id="loader-ring-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
             <circle id="loader-ring-bg" cx="110" cy="110" r="95"></circle>
             <circle id="loader-ring-track" cx="110" cy="110" r="95"></circle>
           </svg>
+          <span class="star loader-star"></span>
           <div id="loader-number-inner">
             <div id="loader-number-group">
               <span id="loader-percent">0</span><span id="loader-suffix">%</span>
@@ -758,297 +1039,85 @@
     <div id="loader-bar"></div>
 
     <main>
+      <div class="cover" id="cover" aria-hidden="true">
+        <img class="cover-image" id="cover-image" alt="" />
+        <noscript><img class="cover-image" src={cover} alt="" /></noscript>
+      </div>
       <section id="app">
-        <div class="status-badge">
-          <span class="status-dot"></span>
-          Open to work
+        <div class="card-frame"></div>
+        <div class="ornament ornament-top" aria-hidden="true">
+          <span class="star"></span><span class="diamond"></span><span class="star"></span>
         </div>
-        <header>
-          <div class="avatar-wrap">
-            <img
-              src="https://avatars.githubusercontent.com/u/71600455?v=4"
-              alt="head shot"
-              fetchpriority="high"
-              width="96"
-              height="96"
-            />
+        <div class="ornament ornament-bottom" aria-hidden="true">
+          <span class="star"></span><span class="diamond"></span><span class="star"></span>
+        </div>
+        <div class="card-body">
+          <div class="status-badge">
+            <span class="status-dot"></span>
+            Open to work
           </div>
-          <h1>AndyWang</h1>
-          <p class="address">
-            <i class="fa-solid fa-location-dot"></i>Taiwan, Hsinchu City
-          </p>
-          <p>hi, you can call me weiwei. I enjoy solving problems.</p>
-        </header>
-        <hr class="divider" />
-        <ul>
-          <li>
-            <a href="https://github.com/AndyWang505" target="_blank">
-              <i class="fa-brands fa-github"></i>
-              <h2>GitHub</h2>
-            </a>
-          </li>
-          <li>
-            <a href="https://andywangtw.dev" target="_blank">
-              <i class="fa-solid fa-code"></i>
-              <h2>Blog</h2>
-            </a>
-          </li>
-          <li>
-            <a href="https://www.pixiv.net/users/39278115" target="_blank">
-              <i class="fa-brands fa-pixiv"></i>
-              <h2>Pivix</h2>
-            </a>
-          </li>
-          <li>
-            <a href="https://x.com/andywang890505" target="_blank">
-              <i class="fa-brands fa-twitter"></i>
-              <h2>Twitter</h2>
-            </a>
-          </li>
-          <li>
-            <a href="mailto:andywang890505@gmail.com" target="_blank">
-              <i class="fa-solid fa-envelope"></i>
-              <h2>Email</h2>
-            </a>
-          </li>
-        </ul>
-        <footer>Copyright © 2024 - AndyWang.</footer>
+          <header>
+            <div class="avatar-wrap">
+              <img
+                src={`${DEFAULT_AVATAR}&s=256`}
+                alt="AndyWang"
+                width="96"
+                height="96"
+              />
+            </div>
+            <h1>AndyWang</h1>
+            <p class="kana" lang="ja">{kana}</p>
+            <p class="address">
+              <FaLocationDot />Taiwan, Hsinchu City
+            </p>
+            <p>hi, you can call me weiwei. I enjoy solving problems.</p>
+          </header>
+          <hr class="divider" />
+          <ul>
+            {
+              links.map(({ label, kana, about, href, Icon, wide }, i) => (
+                <li style={`--i: ${i}`}>
+                  <a href={href} target={href.startsWith('http') ? '_blank' : undefined} data-about={about}>
+                    <span class="ray ray-left" aria-hidden="true">
+                      <span class="star" />
+                    </span>
+                    <Icon className={wide ? 'icon-wide' : undefined} />
+                    <h2>{label}</h2>
+                    <span class="link-kana" lang="ja" aria-hidden="true">
+                      {kana}
+                    </span>
+                    <span class="ray ray-right" aria-hidden="true">
+                      <span class="star" />
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="about" aria-hidden="true">「<span id="about">{hint}</span>」</p>
+          <footer>Copyright © {year} - AndyWang.</footer>
+        </div>
       </section>
     </main>
 
-    <canvas id="starryCanvas"></canvas>
+    <canvas id="starryCanvas" aria-hidden="true"></canvas>
 
-    <script is:inline>
-      // ── Canvas setup ──
-      const canvas = document.getElementById('starryCanvas');
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    <p class="skip" aria-hidden="true">Tap to skip</p>
+    <div class="sweep" aria-hidden="true"><span></span></div>
+    <div class="sparks" id="sparks" aria-hidden="true">
+      {Array.from({ length: 9 }, () => <span class="star" />)}
+    </div>
 
-      let resizeTimer;
-      window.addEventListener('resize', () => {
-        clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => {
-          canvas.width = window.innerWidth;
-          canvas.height = window.innerHeight;
-        }, 100);
-      });
+    <div class="hud">
+      <p class="hud-tl" aria-hidden="true">Weiwei Link</p>
+      <p class="hud-tr">Hsinchu <time id="hud-clock"></time></p>
+      <p class="hud-bl"><span class="status-dot"></span>Open to work</p>
+      <p class="hud-bottom">© {year} AndyWang</p>
+      <p class="hud-br" aria-hidden="true"><kbd>↑↓</kbd>Select<kbd>↵</kbd>Open</p>
+    </div>
 
-      // ── Stars ──
-      const stars = Array.from({ length: 150 }, () => createStar());
-
-      function createStar() {
-        return {
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          size: Math.random() * 1.5 + 0.5,
-          speed: Math.random() * 0.2 + 0.1,
-          opacity: Math.random() * 0.3 + 0.1,
-        };
-      }
-
-      function drawStars() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        stars.forEach((star) => {
-          ctx.beginPath();
-          ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
-          ctx.fill();
-        });
-      }
-
-      function updateStars() {
-        stars.forEach((star) => {
-          star.y += star.speed;
-          if (star.y > canvas.height) {
-            star.y = 0;
-            star.x = Math.random() * canvas.width;
-            star.size = Math.random() * 1.5 + 0.5;
-            star.speed = Math.random() * 0.2 + 0.1;
-            star.opacity = Math.random() * 0.5 + 0.5;
-          }
-        });
-      }
-
-      // ── Shooting stars ──
-      const shootingStars = [];
-
-      function createShootingStar() {
-        return {
-          x: Math.random() * canvas.width * 0.7,
-          y: Math.random() * canvas.height * 0.4,
-          length: Math.random() * 100 + 60,
-          speed: Math.random() * 6 + 4,
-          opacity: 1,
-          angle: Math.PI / 5,
-        };
-      }
-
-      function drawShootingStars() {
-        shootingStars.forEach((s, idx) => {
-          const dx = Math.cos(s.angle) * s.length;
-          const dy = Math.sin(s.angle) * s.length;
-          const grad = ctx.createLinearGradient(s.x, s.y, s.x - dx, s.y - dy);
-          grad.addColorStop(0, `rgba(255, 255, 255, ${s.opacity})`);
-          grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-          ctx.beginPath();
-          ctx.moveTo(s.x, s.y);
-          ctx.lineTo(s.x - dx, s.y - dy);
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-          s.x += Math.cos(s.angle) * s.speed;
-          s.y += Math.sin(s.angle) * s.speed;
-          s.opacity -= 0.018;
-          if (s.opacity <= 0 || s.x > canvas.width || s.y > canvas.height) {
-            shootingStars.splice(idx, 1);
-          }
-        });
-      }
-
-      function scheduleShootingStar() {
-        shootingStars.push(createShootingStar());
-        setTimeout(scheduleShootingStar, Math.random() * 2500 + 2500);
-      }
-      scheduleShootingStar();
-
-      // ── Animation loop ──
-      function animate() {
-        drawStars();
-        drawShootingStars();
-        updateStars();
-        requestAnimationFrame(animate);
-      }
-      animate();
-
-      // ── Loader ──
-      const loaderBar = document.getElementById('loader-bar');
-      const loaderScreen = document.getElementById('loader-screen');
-      const loaderOverlay = document.getElementById('loader-overlay');
-      const loaderPercent = document.getElementById('loader-percent');
-      const loaderLabel = document.getElementById('loader-label');
-      const ringTrack = document.getElementById('loader-ring-track');
-      const numberInner = document.getElementById('loader-number-inner');
-      const RING_CIRC = 2 * Math.PI * 95; // 596.9
-      let loaderProgress = 0;
-      let glitchCount = 0;
-      let imageLoaded = false;
-      const passedMilestones = new Set();
-
-      function tickNumber(value) {
-        loaderPercent.textContent = value;
-      }
-
-      // Fade overlay from opaque→transparent as progress 30%→100%
-      function updateOverlay(p) {
-        const alpha = p <= 30 ? 1 : 1 - (p - 30) / 70;
-        loaderOverlay.style.opacity = Math.max(0, alpha).toFixed(3);
-      }
-
-      // ── Ring + glow helpers ──
-      function updateRing(p) {
-        ringTrack.style.strokeDashoffset = RING_CIRC * (1 - p / 100);
-        const glow = (p / 100) * 14;
-        const opacity = 0.25 + (p / 100) * 0.45;
-        ringTrack.style.filter = `drop-shadow(0 0 ${glow.toFixed(1)}px rgba(255,255,255,${opacity.toFixed(2)}))`;
-      }
-
-      function updateNumberGlow(p) {
-        const g = ((p / 100) * 28).toFixed(0);
-        const o = ((p / 100) * 0.6).toFixed(2);
-        loaderPercent.style.textShadow = `0 0 ${g}px rgba(255,255,255,${o})`;
-      }
-
-      function triggerMilestone(color) {
-        ringTrack.style.stroke = color;
-        setTimeout(() => {
-          ringTrack.style.stroke = '';
-        }, 350);
-      }
-
-      // ── Cycling messages ──
-      const loaderMessages = ['Initializing', 'Loading assets', 'Rendering world', 'Almost there'];
-      let msgIdx = 0;
-      const msgTimer = setInterval(() => {
-        msgIdx = (msgIdx + 1) % loaderMessages.length;
-        loaderLabel.style.opacity = '0';
-        setTimeout(() => {
-          loaderLabel.textContent = loaderMessages[msgIdx];
-          loaderLabel.style.opacity = '1';
-        }, 250);
-      }, 900);
-
-      // ── Progress interval ──
-      const loaderInterval = setInterval(() => {
-        if (imageLoaded) {
-          loaderProgress = Math.min(100, loaderProgress + 8);
-        } else if (loaderProgress < 30) {
-          loaderProgress += 4;
-        } else if (loaderProgress < 60) {
-          loaderProgress += 2;
-        } else if (loaderProgress < 85) {
-          loaderProgress += 0.6;
-        } else {
-          loaderProgress += 0.15; // 慢速等待圖片載入
-        }
-
-        loaderBar.style.width = loaderProgress + '%';
-        updateRing(loaderProgress);
-        updateNumberGlow(loaderProgress);
-        updateOverlay(loaderProgress);
-
-        // Milestone colour pulse: 25 / 50 / 75
-        for (const [threshold, color] of [
-          [25, 'rgba(180,230,255,0.9)'],
-          [50, 'rgba(200,180,255,0.9)'],
-          [75, 'rgba(255,220,160,0.9)'],
-        ]) {
-          if (loaderProgress >= threshold && !passedMilestones.has(threshold)) {
-            passedMilestones.add(threshold);
-            triggerMilestone(color);
-          }
-        }
-
-        tickNumber(Math.floor(loaderProgress));
-
-        if (loaderProgress >= 100) {
-          clearInterval(loaderInterval);
-          clearInterval(msgTimer);
-          completeLoader();
-        }
-      }, 120);
-
-      function completeLoader() {
-        loaderBar.style.width = '100%';
-        tickNumber('100');
-        loaderPercent.classList.remove('glitching');
-        loaderLabel.style.opacity = '1';
-        loaderLabel.textContent = 'Complete';
-        updateRing(100);
-        updateNumberGlow(100);
-
-        setTimeout(() => {
-          loaderScreen.classList.add('done');
-          loaderBar.classList.add('done');
-          mainElement.classList.add('loaded');
-        }, 500);
-      }
-
-      // ── Background image & page reveal ──
-      const mainElement = document.querySelector('main');
-      const backgroundImage = new Image();
-      backgroundImage.src =
-        'https://github.com/AndyWang505/link/blob/main/img/Suisei03.png?raw=true';
-
-      const fallback = setTimeout(() => {
-        imageLoaded = true;
-      }, 3000);
-
-      backgroundImage.onload = () => {
-        clearTimeout(fallback);
-        imageLoaded = true;
-      };
-
+    <script>
+      import '../../scripts/link';
     </script>
   </body>
 </html>
