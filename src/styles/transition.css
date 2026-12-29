@@ -1,7 +1,7 @@
-/* Page transition with Swup. The header and left rail stay put (their content
-   swaps in place unless the rail changes type, see rail-enter.ts); the center
-   column and right rail fade, and the center rises
-   slightly while entering. Leaving is quick, entering is slower.
+/* Page transition with Swup. The header, left rail and list right rail (as a side
+   column) stay put (their content swaps in place unless the rail changes, see
+   rail-enter.ts); the center column, chapter TOC and stacked right rail fade, and
+   the center rises slightly while entering. Leaving is quick, entering is slower.
    Right rail children are targeted because the rail itself can be
    `display: contents`, which ignores opacity. */
 html.is-changing .transition-swup-fade,
@@ -28,6 +28,13 @@ html.is-rendering.is-animating .transition-swup-fade {
 /* Right rail enters slightly after the center (keep in sync with --delay-rail-right in shell.css). */
 html.is-rendering .shell-right > * {
     transition-delay: 0.07s;
+}
+
+@media (min-width: 1440px) {
+    html.is-changing .shell[data-right='rail'] .shell-right > * {
+        opacity: 1;
+        transition: none;
+    }
 }
 
 /* Mobile-only page parts above the content (author row, category bar): they fade with the
