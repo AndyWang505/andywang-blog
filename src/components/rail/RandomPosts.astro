@@ -2,8 +2,8 @@
 /**
  * A few random posts from the whole archive, so older writing gets seen. Every post is in the
  * markup (hidden); a pick of `count` is shown. The build makes a first pick (no-JS fallback),
- * the inline script re-picks before first paint, scripts/random-posts.ts re-picks after swup
- * page views and on "換一批".
+ * the inline script re-picks before first paint, scripts/random-posts.ts keeps that pick across
+ * swup page changes and re-picks on "換一批".
  */
 import SectionLabel from '../ui/SectionLabel.astro';
 import { getSortedPosts } from '../../lib/posts';

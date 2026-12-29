@@ -3,7 +3,7 @@
  * animate them (see styles/shell.css "Rail enter animation"):
  * A rail slides in when it is shown now and either was hidden on the previous
  * page or changed type (left: list rail <-> compact article rail; right: list
- * rail <-> chapter TOC). A rail of the same type on both pages stays put.
+ * rail <-> archive-only rail <-> chapter TOC). A rail of the same type on both pages stays put.
  */
 type SwupHooks = {
   before: (hook: string, handler: () => void) => void;
@@ -20,7 +20,7 @@ function readState(): RailState {
     leftVisible: isVisible(shell?.querySelector('.shell-left')),
     rightVisible: isVisible(shell?.querySelector('.shell-right')),
     left: shell?.dataset.left,
-    right: shell?.dataset.right,
+    right: shell?.querySelector('.shell-right [data-random-posts]') ? 'rail-full' : shell?.dataset.right,
   };
 }
 
