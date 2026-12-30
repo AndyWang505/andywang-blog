@@ -11,7 +11,7 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string().optional(),
     tags: z.array(z.string()).default(['unsorted']),
-    isDraft: z.boolean().default(true),
+    isDraft: z.boolean().default(false),
     category: z.string().default('unsorted'),
   }),
 });

@@ -14,6 +14,7 @@ export default function ThemeToggle() {
   const toggleTheme = () => {
     const t = theme === 'light' ? 'dark' : 'light';
     localStorage.setItem('theme', t);
+    (window as any).__theme = t;
     setTheme(t);
   };
 

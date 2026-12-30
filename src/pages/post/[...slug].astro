@@ -1,9 +1,10 @@
 ---
-import { type CollectionEntry, getCollection } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import { getPublishedEntries } from '../../lib/posts';
 import BlogPost from '../../layouts/Post.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog');
+  const posts = await getPublishedEntries();
   return posts.map((post) => ({
     params: { slug: post.slug },
     props: post,

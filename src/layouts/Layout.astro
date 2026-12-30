@@ -50,8 +50,9 @@ const right: RailRight = !hasRight ? 'none' : variant === 'post' ? 'toc' : 'rail
     <script is:inline>
       (function () {
         var param = new URLSearchParams(location.search).get('theme');
-        var stored = null;
-        try { stored = localStorage.getItem('theme'); } catch (e) {}
+        // swup runs this again after every page change; keep the theme already in use.
+        var stored = window.__theme;
+        try { stored = stored || localStorage.getItem('theme'); } catch (e) {}
         var theme =
           param === 'dark' || param === 'light'
             ? param

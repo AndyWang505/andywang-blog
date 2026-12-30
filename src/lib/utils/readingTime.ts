@@ -1,12 +1,13 @@
 export function getWordCount(text: string): number {
   if (!text) return 0;
-  const withoutHtml = text.replace(/<[^>]*>/g, ' ');
+  // Before anything else: later steps would strip the fences and leave the code behind.
+  const withoutCode = text.replace(/```[\s\S]*?```/g, '');
+  const withoutHtml = withoutCode.replace(/<[^>]*>/g, ' ');
   const withoutMarkdown = withoutHtml
     .replace(/#{1,6}\s/g, '')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\*([^*]+)\*/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
-    .replace(/```[\s\S]*?```/g, '')
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, '$1')
     .replace(/>\s/g, '')

@@ -24,9 +24,14 @@ export type { Count, Series };
 
 let cache: Promise<Post[]> | undefined;
 
-/** All posts, newest first. `isDraft` is not filtered (keeps current behaviour). */
+/** Collection entries to publish: drafts (`isDraft: true`) show in `astro dev` only. */
+export function getPublishedEntries(): Promise<CollectionEntry<'blog'>[]> {
+  return getCollection('blog', ({ data }) => import.meta.env.DEV || !data.isDraft);
+}
+
+/** Published posts, newest first. */
 export function getSortedPosts(): Promise<Post[]> {
-  cache ??= getCollection('blog').then((entries) => sortPosts(entries.map(toPost)));
+  cache ??= getPublishedEntries().then((entries) => sortPosts(entries.map(toPost)));
   return cache;
 }
 
