@@ -33,7 +33,6 @@ const bindSwup = () => {
   const hooks = (window as unknown as { swup?: SwupLike }).swup?.hooks;
   if (!hooks) return;
   hooks.on('page:view', initPage);
-  hooks.on('content:replace', initRandomPosts);
   initRailEnter(hooks);
 };
 if ((window as unknown as { swup?: SwupLike }).swup?.hooks) bindSwup();

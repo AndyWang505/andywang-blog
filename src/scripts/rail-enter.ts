@@ -2,7 +2,7 @@
  * Marks which side rails should slide in after a swup page change so CSS can
  * animate them (see styles/shell.css "Rail enter animation"):
  * A rail slides in when it is shown now and either was hidden on the previous
- * page or changed type (left: list rail <-> compact article rail; right: list
+ * page or changed type (left: list rail <-> compact article rail; right: full
  * rail <-> archive-only rail <-> chapter TOC). A rail of the same type on both pages stays put.
  */
 type SwupHooks = {
@@ -20,7 +20,7 @@ function readState(): RailState {
     leftVisible: isVisible(shell?.querySelector('.shell-left')),
     rightVisible: isVisible(shell?.querySelector('.shell-right')),
     left: shell?.dataset.left,
-    right: shell?.querySelector('.shell-right [data-random-posts]') ? 'rail-full' : shell?.dataset.right,
+    right: shell?.querySelector<HTMLElement>('.shell-right [data-rail-kind]')?.dataset.railKind ?? shell?.dataset.right,
   };
 }
 
