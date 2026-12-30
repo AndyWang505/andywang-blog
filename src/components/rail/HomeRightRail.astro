@@ -15,7 +15,7 @@ interface Props {
 const { archiveOnly = false } = Astro.props;
 ---
 
-<div class="r-in">
+<div class="r-in transition-swup-stacked" data-rail-kind={archiveOnly ? 'archive' : 'full'}>
   {!archiveOnly && <RandomPosts />}
   <ArchiveYears />
   {!archiveOnly && <RssCta />}

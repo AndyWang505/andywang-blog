@@ -1,11 +1,7 @@
 /**
- * Random posts in the right rail (components/rail/RandomPosts.astro): the pick made on
- * the first load (by the component's inline script) is kept across swup page changes until "換一批".
+ * "換一批" in the right rail (components/rail/RandomPosts.astro). The first pick is made by the
+ * component's inline script; swup keeps the section in place between pages that both have it.
  */
-let shown: Set<string> | undefined;
-
-const urlOf = (el: HTMLElement): string => el.querySelector('a')?.getAttribute('href') ?? '';
-
 function pick(root: HTMLElement): void {
   const items = [...root.querySelectorAll<HTMLElement>('[data-random-item]')];
   const n = Number(root.dataset.count) || 3;
@@ -18,16 +14,12 @@ function pick(root: HTMLElement): void {
   }
   const keep = new Set(pool.slice(0, n));
   for (const el of items) el.hidden = !keep.has(el);
-  shown = new Set([...keep].map(urlOf));
 }
 
-/** Safe to call on every page view. */
+/** One listener for the whole visit, so it also covers sections added by page changes. */
 export function initRandomPosts(): void {
-  const root = document.querySelector<HTMLElement>('[data-random-posts]');
-  if (!root || root.dataset.bound) return;
-  root.dataset.bound = '1';
-  const items = [...root.querySelectorAll<HTMLElement>('[data-random-item]')];
-  if (shown) for (const el of items) el.hidden = !shown.has(urlOf(el));
-  else shown = new Set(items.filter((el) => !el.hidden).map(urlOf));
-  root.querySelector('[data-random-shuffle]')?.addEventListener('click', () => pick(root));
+  document.addEventListener('click', (e) => {
+    const root = (e.target as Element).closest('[data-random-shuffle]')?.closest<HTMLElement>('[data-random-posts]');
+    if (root) pick(root);
+  });
 }
